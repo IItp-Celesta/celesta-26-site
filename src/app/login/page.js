@@ -37,7 +37,7 @@ export default function LogIn() {
           if (response.data.success) {
             await fetchUserProfile(authUser);
             if (response.data.role == "user") router.replace("/profile");
-            if (response.data.role == "admin") router.replace("/admin");
+            // if (response.data.role == "admin") router.replace("/admin");
           }
           return true;
         } catch (e) {
@@ -73,7 +73,7 @@ export default function LogIn() {
         toast.success("Login successfully!");
         await fetchUserProfile(userCredential.user);
         if (response.data.role == "user") router.push("/profile");
-        if (response.data.role == "admin") router.push("/admin");
+        // if (response.data.role == "admin") router.push("/admin");
       } else {
         toast.error("Account not found. Please register first.");
         await signOutUser();

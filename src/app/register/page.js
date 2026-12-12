@@ -65,7 +65,7 @@ export default function Register() {
         if (res.data.success) {
           await fetchUserProfile(authUser);
           if (res.data.role === "user") router.replace("/profile");
-          if (res.data.role === "admin") router.replace("/admin");
+          // if (res.data.role === "admin") router.replace("/admin");
         }
       } catch {}
     }
@@ -94,7 +94,7 @@ export default function Register() {
            toast.success("Already registered! Logging you in...");
            await fetchUserProfile(user);
            if (loginCheck.data.role === "user") router.push("/profile");
-           if (loginCheck.data.role === "admin") router.push("/admin");
+          //  if (loginCheck.data.role === "admin") router.push("/admin");
            return;
         }
       } catch {
