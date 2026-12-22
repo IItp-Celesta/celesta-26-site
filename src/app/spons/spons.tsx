@@ -61,9 +61,18 @@ const sponsorData = [
 
 const logosNeedingWhiteBg = [5, 6, 7, 20, 26, 27, 30, 35];
 
-const currentSponsorData = [
+type Sponsor = {
+    name: string;
+    logoUrl: string;
+    websiteUrl: string;
+    needsWhiteBg: boolean;
+    role?: string;
+};
+
+const currentSponsorData: { name: string; logo: string; url: string; role?: string }[] = [
     { name: "Bingo! Mad Angles", logo: "4bingo.png", url: "https://www.bingosnacks.com/" },
     { name: "Avaya", logo: "Avaya_Logo_Hi_Res_JPEG_File_White.jpg", url: "https://www.avaya.com/" },
+    { name: "HPCL", logo: "hp.png", url: "https://www.hindustanpetroleum.com/", role: "Power Partners" },
     { name: "Bihar State Co-operative Bank", logo: "BCBank_Logo.jpg", url: "https://biharscb.bank.in/" },
     { name: "BMSICL", logo: "BMSICL.png", url: "https://www.bmsicl.gov.in/" },
     { name: "BSBCCL", logo: "Copy of LOGO-BSBCCL.jpg", url: "https://bsbccl.bihar.gov.in/" },
@@ -95,39 +104,42 @@ const currentSponsorData = [
     { name:"Unstop", logo: "45unstop.jpg", url: "https://unstop.com/" },
 ];
 
-const currentSponsors = currentSponsorData.map((sponsor) => ({
+const currentSponsors: Sponsor[] = currentSponsorData.map((sponsor) => ({
     name: sponsor.name,
     logoUrl: `/spons_logos/current/${encodeURIComponent(sponsor.logo)}`,
     websiteUrl: sponsor.url,
     needsWhiteBg: false,
+    role: sponsor.role,
 }));
 
-const previousSponsors = sponsorData.map((sponsor, i) => ({
+const previousSponsors: Sponsor[] = sponsorData.map((sponsor, i) => ({
     name: `Previous Sponsor ${i + 1}`,
     logoUrl: `/spons_logos/${encodeURIComponent(sponsor.logo)}`,
     websiteUrl: sponsor.url,
     needsWhiteBg: logosNeedingWhiteBg.includes(i + 1),
 }));
 
-const SponsorCard = ({ sponsor }: { sponsor: { name: string, logoUrl: string, websiteUrl: string, needsWhiteBg: boolean } }) => {
+const SponsorCard = ({ sponsor }: { sponsor: Sponsor }) => {
+    const label = sponsor.role ? `${sponsor.name} (${sponsor.role})` : sponsor.name;
     return (
         <motion.a
             href={sponsor.websiteUrl || undefined}
             target={sponsor.websiteUrl ? "_blank" : undefined}
             rel={sponsor.websiteUrl ? "noopener noreferrer" : undefined}
-            aria-label={sponsor.websiteUrl ? `Visit ${sponsor.name} website` : `${sponsor.name} logo`}
+            aria-label={sponsor.websiteUrl ? `Visit ${label} website` : `${label} logo`}
             className={`group block relative w-full h-full ${sponsor.websiteUrl ? "" : "cursor-default"}`}
             whileHover={{ scale: 1.1, zIndex: 10 }}
             transition={{ type: "spring", stiffness: 400, damping: 10 }}
         >
-            <div className="bg-slate-900/30 backdrop-blur-sm p-4 rounded-2xl border border-slate-700/50 group-hover:border-cyan-500/80 transition-all duration-300 h-full flex items-center justify-center aspect-[16/9] group-hover:shadow-2xl group-hover:shadow-cyan-500/10">
+            <div className="bg-slate-900/30 backdrop-blur-sm p-4 rounded-2xl border border-slate-700/50 group-hover:border-cyan-500/80 transition-all duration-300 h-full flex flex-col items-center justify-center gap-1.5 aspect-[16/9] group-hover:shadow-2xl group-hover:shadow-cyan-500/10">
                 <div className={cn(
-                    "w-full h-full rounded-lg flex items-center justify-center p-0 md:p-2",
+                    "w-full min-h-0 flex-1 rounded-lg flex items-center justify-center",
+                    sponsor.role ? "p-0" : "p-0 md:p-2",
                     sponsor.needsWhiteBg && "bg-white"
                 )}>
                     <Image
                         src={sponsor.logoUrl}
-                        alt={`${sponsor.name} logo`}
+                        alt={sponsor.role ? `${sponsor.name} - ${sponsor.role} logo` : `${sponsor.name} logo`}
                         width={250}
                         height={150}
                         className="max-h-full w-auto object-contain transition-transform duration-300"
@@ -136,6 +148,11 @@ const SponsorCard = ({ sponsor }: { sponsor: { name: string, logoUrl: string, we
                         }}
                     />
                 </div>
+                {sponsor.role && (
+                    <span className="shrink-0 text-[10px] md:text-xs font-semibold uppercase tracking-wider text-yellow-300 leading-none">
+                        {sponsor.role}
+                    </span>
+                )}
             </div>
         </motion.a>
     );
@@ -145,7 +162,7 @@ const SponsorMarquee = ({
     sponsors,
     duration = 60,
 }: {
-    sponsors: typeof currentSponsors;
+    sponsors: Sponsor[];
     duration?: number;
 }) => (
     <div className="hide-scrollbar w-full overflow-hidden" aria-label="Sponsor logos">
